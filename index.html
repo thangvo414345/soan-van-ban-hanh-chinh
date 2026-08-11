@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soạn thảo văn bản hành chính đúng chuẩn — Thắng Võ</title>
+<style>
+  :root{
+    --red:#D32F2F;
+    --yellow:#FFC107;
+    --ink:#1c1c1c;
+    --muted:#666;
+    --line:#e4ddd0;
+    --bg:#faf6ee;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+  }
+  header.top{
+    background:#1c1c1c; color:#fff; padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  header.top .sig{font-weight:700; letter-spacing:.5px;}
+  header.top .tag{color:var(--yellow); font-size:13px;}
+  .wrap{max-width:900px; margin:0 auto; padding:28px 16px 60px;}
+  h1{color:var(--red); font-size:26px; margin:0 0 6px;}
+  .sub{color:var(--muted); font-size:14.5px; margin:0 0 4px; line-height:1.5;}
+  .badge{
+    display:inline-block; margin-top:10px; padding:6px 12px; border-radius:20px;
+    background:#fff3e0; color:#8a5a00; font-size:12.5px; border:1px solid #ffe0b2;
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:20px; margin-top:18px;
+  }
+  .card h2{font-size:15px; color:var(--red); margin:0 0 4px; display:flex; align-items:center; gap:8px;}
+  .card h2 .n{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:50%; background:var(--red); color:#fff;
+    font-size:12px; font-weight:700;
+  }
+  .card .hint{color:var(--muted); font-size:13px; margin:0 0 14px;}
+  label{display:block; font-size:13.5px; font-weight:600; margin:12px 0 5px;}
+  label .opt{font-weight:400; color:var(--muted); font-size:12px;}
+  input[type=text], input[type=number], input[type=date], textarea, select{
+    width:100%; padding:9px 11px; border:1px solid #d9d2c2; border-radius:8px;
+    font-size:14px; font-family:inherit; background:#fffdf8;
+  }
+  textarea{resize:vertical; min-height:70px; line-height:1.5;}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  @media (max-width:640px){ .row,.row3{grid-template-columns:1fr;} }
+  .chip-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .chip{
+    padding:9px 16px; border-radius:20px; border:1.5px solid #d9d2c2; background:#fff;
+    cursor:pointer; font-size:14px; font-weight:600; color:#555;
+  }
+  .chip.active{background:var(--red); border-color:var(--red); color:#fff;}
+  .genBtn{
+    width:100%; margin-top:22px; padding:15px; border:none; border-radius:12px;
+    background:var(--red); color:#fff; font-size:16px; font-weight:700; cursor:pointer;
+  }
+  .genBtn:hover{background:#b71c1c;}
+  .foot{text-align:center; color:var(--muted); font-size:12.5px; margin-top:26px;}
+  .foot b{color:var(--red);}
+
+  /* ====== DOCUMENT PREVIEW (bản văn bản chính thức) ====== */
+  #docWrap{display:none; margin-top:24px;}
+  .doc-toolbar{
+    display:flex; gap:10px; justify-content:center; margin-bottom:16px; flex-wrap:wrap;
+  }
+  .doc-toolbar button{
+    padding:10px 18px; border-radius:8px; border:1.5px solid var(--red); background:#fff;
+    color:var(--red); font-weight:700; cursor:pointer; font-size:14px;
+  }
+  .doc-toolbar button.primary{background:var(--red); color:#fff;}
+  #docPage{
+    background:#fff; color:#000; margin:0 auto; padding:20mm 20mm 20mm 30mm;
+    width:210mm; min-height:297mm; box-shadow:0 2px 18px rgba(0,0,0,.15);
+    font-family:"Times New Roman", Times, serif; font-size:14pt; line-height:1.45;
+  }
+  #docPage .hd-table{width:100%; border-collapse:collapse; margin-bottom:2mm; table-layout:fixed;}
+  #docPage .hd-table td{vertical-align:top; padding:0;}
+  #docPage .hd-table td.org-block{width:48%;}
+  #docPage .hd-table td.qh-block{width:52%;}
+  #docPage .org-block{text-align:center;}
+  #docPage .org-parent{font-size:13pt; font-weight:400;}
+  #docPage .org-name{font-size:13pt; font-weight:700; text-transform:uppercase;}
+  #docPage .org-rule{border:0; border-top:1px solid #000; width:45%; margin:2px auto 0;}
+  #docPage .qh-block{text-align:center;}
+  #docPage .qh-title{font-size:13pt; font-weight:700; text-transform:uppercase;}
+  #docPage .qh-motto{font-size:14pt; font-weight:700; margin-top:1mm;}
+  #docPage .qh-rule{border:0; border-top:1px solid #000; width:52%; margin:2px auto 0;}
+  #docPage .so-kh{text-align:center; font-size:13pt; margin-top:3mm;}
+  #docPage .diadanh{text-align:center; font-style:italic; font-size:14pt; margin-top:1mm;}
+  #docPage .doc-title{text-align:center; margin-top:7mm;}
+  #docPage .doc-title .loai{font-size:14pt; font-weight:700; text-transform:uppercase;}
+  #docPage .doc-title .trichyeu{font-size:14pt; font-weight:700; margin-top:1mm;}
+  #docPage .doc-title .rule{border:0; border-top:1px solid #000; width:32%; margin:2px auto 0;}
+  #docPage .cv-vv{margin-top:6mm; font-size:13pt; text-align:center;}
+  #docPage .kinhgui{margin-top:3mm; font-size:14pt;}
+  #docPage .content-block{margin-top:6mm; text-align:justify;}
+  #docPage .content-block p{margin:0 0 3mm; text-indent:10mm;}
+  #docPage .meta-line{margin:0 0 2mm; text-indent:0;}
+  #docPage .sign-area{margin-top:10mm; width:100%; display:table;}
+  #docPage .sign-left, #docPage .sign-right{display:table-cell; width:50%; vertical-align:top;}
+  #docPage .sign-left{padding-right:6mm;}
+  #docPage .sign-right{text-align:center;}
+  #docPage .noi-nhan-title{font-weight:700; font-style:italic; font-size:12pt;}
+  #docPage .noi-nhan-list{font-size:11pt; margin-top:1mm; padding-left:0; list-style:none;}
+  #docPage .noi-nhan-list li{margin-bottom:.5mm;}
+  #docPage .noi-nhan-list li:before{content:"- "; }
+  #docPage .quyenhan{font-weight:700; text-transform:uppercase; font-size:14pt;}
+  #docPage .hoten{font-weight:700; margin-top:20mm; font-size:14pt;}
+  #docPage .bb-meta p{text-indent:0; margin:0 0 2mm;}
+  #docPage .bb-signrow{display:table; width:100%; margin-top:10mm;}
+  #docPage .bb-signcell{display:table-cell; width:50%; text-align:center;}
+  #docPage .bb-signcell .role{font-weight:700; text-transform:uppercase; font-size:14pt;}
+
+  @media print{
+    body *{visibility:hidden;}
+    #docPage, #docPage *{visibility:visible;}
+    #docPage{position:absolute; top:0; left:0; box-shadow:none; margin:0;}
+    .doc-toolbar{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="sig">Thắng Võ</div>
+  <div class="tag">Công cụ miễn phí</div>
+</header>
+
+<div class="wrap">
+  <h1>SOẠN THẢO VĂN BẢN HÀNH CHÍNH ĐÚNG CHUẨN</h1>
+  <p class="sub">Nhập thông tin → xuất ngay Công văn / Báo cáo / Biên bản họp đúng thể thức, đúng phông chữ, đúng lề trang theo quy định — in được luôn, không cần chỉnh sửa lại.</p>
+  <span class="badge">📐 Đúng thể thức &amp; kỹ thuật trình bày theo Nghị định 30/2020/NĐ-CP (Phụ lục I)</span>
+
+  <!-- 1. LOẠI VĂN BẢN -->
+  <div class="card">
+    <h2><span class="n">1</span> Loại văn bản</h2>
+    <p class="hint">Mỗi loại có thể thức trình bày khác nhau theo đúng quy định — chọn đúng loại để công cụ tự áp khuôn mẫu phù hợp.</p>
+    <div class="chip-row" id="typeRow">
+      <div class="chip active" data-type="congvan">Công văn</div>
+      <div class="chip" data-type="baocao">Báo cáo</div>
+      <div class="chip" data-type="bienban">Biên bản họp</div>
+    </div>
+  </div>
+
+  <!-- 2. CƠ QUAN BAN HÀNH -->
+  <div class="card">
+    <h2><span class="n">2</span> Cơ quan, tổ chức ban hành</h2>
+    <p class="hint">Điền đúng tên cơ quan — sẽ hiển thị in hoa, đậm ở góc trái văn bản.</p>
+    <label>Cơ quan chủ quản cấp trên trực tiếp <span class="opt">(không bắt buộc — vd: UBND HUYỆN NAM ĐÀN)</span></label>
+    <input type="text" id="coQuanChuQuan" placeholder="VD: PHÒNG GIÁO DỤC VÀ ĐÀO TẠO HUYỆN NAM ĐÀN">
+    <label>Tên cơ quan, tổ chức ban hành văn bản <span class="opt">(bắt buộc)</span></label>
+    <input type="text" id="coQuanBanHanh" placeholder="VD: TRƯỜNG TIỂU HỌC KIM LIÊN">
+    <div class="row">
+      <div>
+        <label>Địa danh <span class="opt">(tỉnh/huyện/xã nơi đặt trụ sở)</span></label>
+        <input type="text" id="diaDanh" placeholder="VD: Nam Đàn">
+      </div>
+      <div>
+        <label>Ngày ban hành</label>
+        <input type="date" id="ngayBanHanh">
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. SỐ KÝ HIỆU -->
+  <div class="card">
+    <h2><span class="n">3</span> Số, ký hiệu văn bản <span class="opt" style="font-weight:400;">(không bắt buộc)</span></h2>
+    <p class="hint">Bỏ trống nếu văn bản chưa qua văn thư đăng ký số (vd biên bản họp nội bộ nháp).</p>
+    <div class="row3">
+      <div>
+        <label>Số văn bản</label>
+        <input type="number" id="soVanBan" placeholder="VD: 15" min="1">
+      </div>
+      <div>
+        <label>Ký hiệu viết tắt loại văn bản</label>
+        <input type="text" id="kyHieuLoai" placeholder="Tự điền theo loại đã chọn">
+      </div>
+      <div>
+        <label>Ký hiệu viết tắt cơ quan/đơn vị</label>
+        <input type="text" id="kyHieuCoQuan" placeholder="VD: THKL">
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. NỘI DUNG (động theo loại) -->
+  <div class="card" id="contentCard"></div>
+
+  <!-- 5. THẨM QUYỀN KÝ -->
+  <div class="card" id="signCard">
+    <h2><span class="n">5</span> Thẩm quyền ký</h2>
+    <div class="row3">
+      <div>
+        <label>Quyền hạn <span class="opt">(nếu ký thay/thừa lệnh)</span></label>
+        <select id="quyenHan">
+          <option value="">(Không ghi — ký trực tiếp)</option>
+          <option value="TM.">TM. (Thay mặt tập thể lãnh đạo)</option>
+          <option value="KT.">KT. (Ký thay, cấp phó ký thay cấp trưởng)</option>
+          <option value="Q.">Q. (Quyền — người được giao quyền)</option>
+          <option value="TL.">TL. (Thừa lệnh)</option>
+          <option value="TUQ.">TUQ. (Thừa ủy quyền)</option>
+        </select>
+      </div>
+      <div>
+        <label>Chức vụ người ký</label>
+        <input type="text" id="chucVu" placeholder="VD: HIỆU TRƯỞNG">
+      </div>
+      <div>
+        <label>Họ và tên người ký</label>
+        <input type="text" id="hoTenKy" placeholder="VD: Nguyễn Văn A">
+      </div>
+    </div>
+  </div>
+
+  <button class="genBtn" id="genBtn">📄 Tạo văn bản</button>
+
+  <div id="docWrap">
+    <div class="doc-toolbar">
+      <button class="primary" onclick="window.print()">🖨️ In / Lưu PDF</button>
+      <button onclick="document.getElementById('genBtn').scrollIntoView({behavior:'smooth'});document.getElementById('docWrap').style.display='none';">✏️ Sửa lại thông tin</button>
+    </div>
+    <div id="docPage"></div>
+  </div>
+
+  <p class="foot">Công cụ do <b>Thắng Võ</b> làm bằng AI — thể thức áp dụng theo Nghị định 30/2020/NĐ-CP về công tác văn thư. Văn bản tạo ra cần được người có thẩm quyền kiểm tra lại nội dung trước khi ban hành chính thức.</p>
+</div>
+
+<script>
+const state = { type: 'congvan' };
+
+// ---- Chip chọn loại văn bản ----
+document.getElementById('typeRow').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  document.querySelectorAll('#typeRow .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  state.type = chip.dataset.type;
+  renderContentCard();
+  document.getElementById('kyHieuLoai').value = defaultKyHieuLoai(state.type);
+});
+
+function defaultKyHieuLoai(type){
+  if (type === 'baocao') return 'BC';
+  if (type === 'bienban') return 'BB';
+  return ''; // công văn không có ký hiệu loại riêng, dùng ký hiệu cơ quan/đơn vị soạn thảo
+}
+
+// ---- Render khối "4. Nội dung" theo từng loại ----
+function renderContentCard(){
+  const el = document.getElementById('contentCard');
+  if (state.type === 'congvan'){
+    el.innerHTML = `
+      <h2><span class="n">4</span> Nội dung công văn</h2>
+      <label>Trích yếu (V/v ...) <span class="opt">bắt buộc</span></label>
+      <input type="text" id="trichYeu" placeholder="VD: tăng cường công tác phòng chống bão lụt">
+      <label>Kính gửi <span class="opt">mỗi dòng 1 nơi nhận trực tiếp</span></label>
+      <textarea id="kinhGui" placeholder="VD:&#10;- Ủy ban nhân dân xã Kim Liên;&#10;- Các trường học trên địa bàn."></textarea>
+      <label>Nội dung chính <span class="opt">mỗi đoạn cách nhau 1 dòng trống</span></label>
+      <textarea id="noiDung" style="min-height:160px" placeholder="Trình bày nội dung công văn..."></textarea>
+      <label>Nơi nhận <span class="opt">mỗi dòng 1 nơi — mặc định đã gợi ý sẵn</span></label>
+      <textarea id="noiNhan">- Như trên;
+- Lưu: VT.</textarea>
+    `;
+  } else if (state.type === 'baocao'){
+    el.innerHTML = `
+      <h2><span class="n">4</span> Nội dung báo cáo</h2>
+      <label>Trích yếu / tên báo cáo <span class="opt">bắt buộc</span></label>
+      <input type="text" id="trichYeu" placeholder="VD: kết quả công tác quý III năm 2026">
+      <label>Nội dung chính <span class="opt">nên chia phần I. Tình hình, II. Kết quả, III. Tồn tại - hạn chế, IV. Phương hướng nhiệm vụ</span></label>
+      <textarea id="noiDung" style="min-height:220px" placeholder="I. TÌNH HÌNH CHUNG&#10;...&#10;&#10;II. KẾT QUẢ ĐẠT ĐƯỢC&#10;...&#10;&#10;III. TỒN TẠI, HẠN CHẾ&#10;...&#10;&#10;IV. PHƯƠNG HƯỚNG, NHIỆM VỤ THỜI GIAN TỚI&#10;..."></textarea>
+      <label>Nơi nhận <span class="opt">mỗi dòng 1 nơi</span></label>
+      <textarea id="noiNhan">- Cơ quan cấp trên (để báo cáo);
+- Lưu: VT.</textarea>
+    `;
+  } else { // bienban
+    el.innerHTML = `
+      <h2><span class="n">4</span> Nội dung biên bản họp</h2>
+      <label>Trích yếu / tên cuộc họp <span class="opt">bắt buộc</span></label>
+      <input type="text" id="trichYeu" placeholder="VD: họp giao ban tháng 8 năm 2026">
+      <div class="row">
+        <div>
+          <label>Giờ, ngày họp</label>
+          <input type="text" id="bbThoiGian" placeholder="VD: 8 giờ 00, ngày 11 tháng 8 năm 2026">
+        </div>
+        <div>
+          <label>Địa điểm họp</label>
+          <input type="text" id="bbDiaDiem" placeholder="VD: Phòng họp tầng 2, trụ sở cơ quan">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Chủ trì</label>
+          <input type="text" id="bbChuTri" placeholder="VD: Ông Nguyễn Văn A — Hiệu trưởng">
+        </div>
+        <div>
+          <label>Thư ký</label>
+          <input type="text" id="bbThuKy" placeholder="VD: Bà Trần Thị B — Văn thư">
+        </div>
+      </div>
+      <label>Thành phần tham dự <span class="opt">mỗi dòng 1 người/nhóm</span></label>
+      <textarea id="bbThanhPhan" placeholder="VD:&#10;- Toàn thể cán bộ, giáo viên, nhân viên nhà trường;&#10;- Đại diện Ban đại diện cha mẹ học sinh."></textarea>
+      <label>Nội dung cuộc họp</label>
+      <textarea id="noiDung" style="min-height:150px" placeholder="Trình bày diễn biến, ý kiến thảo luận trong cuộc họp..."></textarea>
+      <label>Kết luận cuộc họp</label>
+      <textarea id="bbKetLuan" placeholder="Nêu các kết luận, quyết nghị của cuộc họp..."></textarea>
+      <label>Giờ kết thúc</label>
+      <input type="text" id="bbGioKetThuc" placeholder="VD: 10 giờ 30 cùng ngày">
+    `;
+  }
+}
+renderContentCard();
+document.getElementById('kyHieuLoai').value = defaultKyHieuLoai(state.type);
+
+// set default ngày = hôm nay
+(function(){
+  const d = new Date();
+  const iso = d.toISOString().slice(0,10);
+  document.getElementById('ngayBanHanh').value = iso;
+})();
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+
+function formatDiaDanhNgay(diaDanh, isoDate){
+  const d = isoDate ? new Date(isoDate + 'T00:00:00') : new Date();
+  const ngay = pad2(d.getDate());
+  const thang = pad2(d.getMonth()+1);
+  const nam = d.getFullYear();
+  const dd = (diaDanh || '...........').trim();
+  return `${dd}, ngày ${ngay} tháng ${thang} năm ${nam}`;
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// mỗi dòng non-empty -> <li>, dòng đã có dấu "-" ở đầu thì bỏ dấu đó đi tự thêm lại cho đồng nhất
+function linesToListItems(text){
+  return (text||'').split('\n').map(l => l.trim()).filter(Boolean)
+    .map(l => l.replace(/^[-•]\s*/, ''))
+    .map(l => `<li>${escapeHtml(l)}</li>`).join('');
+}
+
+function linesToParas(text, indent){
+  return (text||'').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p${indent===false ? ' class="meta-line"' : ''}>${escapeHtml(p).replace(/\n/g,'<br>')}</p>`).join('');
+}
+
+function buildSoKyHieu(){
+  const so = document.getElementById('soVanBan').value.trim();
+  const loai = document.getElementById('kyHieuLoai').value.trim();
+  const cq = document.getElementById('kyHieuCoQuan').value.trim();
+  if (!so && !cq) return '';
+  const soPart = so || '...';
+  let kyHieu = '';
+  if (state.type === 'congvan'){
+    // công văn: Số: {so}/{CQ}-{đơn vị soạn thảo nếu có trong ô loại}
+    kyHieu = loai ? `${cq || '...'}-${loai}` : (cq || '...');
+  } else {
+    kyHieu = `${loai || (state.type==='baocao'?'BC':'BB')}-${cq || '...'}`;
+  }
+  return `Số: ${soPart}/${kyHieu}`;
+}
+
+document.getElementById('genBtn').addEventListener('click', () => {
+  const coQuanChuQuan = document.getElementById('coQuanChuQuan').value.trim();
+  const coQuanBanHanh = document.getElementById('coQuanBanHanh').value.trim();
+  if (!coQuanBanHanh){
+    alert('Vui lòng nhập Tên cơ quan, tổ chức ban hành văn bản (Mục 2).');
+    return;
+  }
+  const trichYeuEl = document.getElementById('trichYeu');
+  if (!trichYeuEl || !trichYeuEl.value.trim()){
+    alert('Vui lòng nhập Trích yếu nội dung (Mục 4).');
+    return;
+  }
+
+  const diaDanh = document.getElementById('diaDanh').value.trim();
+  const ngayISO = document.getElementById('ngayBanHanh').value;
+  const soKyHieu = buildSoKyHieu();
+  const trichYeu = trichYeuEl.value.trim();
+  const quyenHan = document.getElementById('quyenHan').value;
+  const chucVu = document.getElementById('chucVu').value.trim() || '..........................';
+  const hoTenKy = document.getElementById('hoTenKy').value.trim() || '..........................';
+
+  let bodyHtml = '';
+
+  if (state.type === 'congvan'){
+    const kinhGui = document.getElementById('kinhGui').value.trim();
+    const noiDung = document.getElementById('noiDung').value;
+    const noiNhan = document.getElementById('noiNhan').value;
+    bodyHtml = `
+      <div class="cv-vv">V/v ${escapeHtml(trichYeu)}</div>
+      ${kinhGui ? `<div class="kinhgui"><b>Kính gửi:</b><ul class="noi-nhan-list" style="font-size:14pt;">${linesToListItems(kinhGui)}</ul></div>` : ''}
+      <div class="content-block">${linesToParas(noiDung)}</div>
+      <div class="sign-area">
+        <div class="sign-left">
+          <div class="noi-nhan-title">Nơi nhận:</div>
+          <ul class="noi-nhan-list">${linesToListItems(noiNhan)}</ul>
+        </div>
+        <div class="sign-right">
+          <div class="quyenhan">${quyenHan ? escapeHtml(quyenHan) + ' ' : ''}${escapeHtml(chucVu)}</div>
+          <div class="hoten">${escapeHtml(hoTenKy)}</div>
+        </div>
+      </div>
+    `;
+  } else if (state.type === 'baocao'){
+    const noiDung = document.getElementById('noiDung').value;
+    const noiNhan = document.getElementById('noiNhan').value;
+    bodyHtml = `
+      <div class="content-block">${linesToParas(noiDung)}</div>
+      <div class="sign-area">
+        <div class="sign-left">
+          <div class="noi-nhan-title">Nơi nhận:</div>
+          <ul class="noi-nhan-list">${linesToListItems(noiNhan)}</ul>
+        </div>
+        <div class="sign-right">
+          <div class="quyenhan">${quyenHan ? escapeHtml(quyenHan) + ' ' : ''}${escapeHtml(chucVu)}</div>
+          <div class="hoten">${escapeHtml(hoTenKy)}</div>
+        </div>
+      </div>
+    `;
+  } else { // bienban
+    const thoiGian = document.getElementById('bbThoiGian').value.trim() || '...........';
+    const diaDiem = document.getElementById('bbDiaDiem').value.trim() || '...........';
+    const chuTri = document.getElementById('bbChuTri').value.trim() || '...........';
+    const thuKy = document.getElementById('bbThuKy').value.trim() || '...........';
+    const thanhPhan = document.getElementById('bbThanhPhan').value;
+    const noiDung = document.getElementById('noiDung').value;
+    const ketLuan = document.getElementById('bbKetLuan').value;
+    const gioKetThuc = document.getElementById('bbGioKetThuc').value.trim();
+    bodyHtml = `
+      <div class="content-block bb-meta">
+        <p>Vào hồi ${escapeHtml(thoiGian)}, tại ${escapeHtml(diaDiem)}, đã tiến hành cuộc họp: <b>${escapeHtml(trichYeu)}</b>.</p>
+        <p><b>Chủ trì:</b> ${escapeHtml(chuTri)}</p>
+        <p><b>Thư ký:</b> ${escapeHtml(thuKy)}</p>
+        ${thanhPhan.trim() ? `<p><b>Thành phần tham dự:</b></p><ul class="noi-nhan-list" style="font-size:14pt;">${linesToListItems(thanhPhan)}</ul>` : ''}
+        <p style="margin-top:4mm;"><b>NỘI DUNG CUỘC HỌP:</b></p>
+      </div>
+      <div class="content-block">${linesToParas(noiDung)}</div>
+      ${ketLuan.trim() ? `<div class="content-block"><p class="meta-line"><b>KẾT LUẬN CUỘC HỌP:</b></p>${linesToParas(ketLuan)}</div>` : ''}
+      <div class="content-block bb-meta">
+        <p>Cuộc họp kết thúc vào hồi ${escapeHtml(gioKetThuc || '...........')}. Biên bản đã được thông qua trước toàn thể cuộc họp.</p>
+      </div>
+      <div class="bb-signrow">
+        <div class="bb-signcell">
+          <div class="role">Thư ký</div>
+          <div style="font-size:11pt; font-style:italic;">(Ký, ghi rõ họ tên)</div>
+          <div class="hoten" style="margin-top:18mm;">${escapeHtml(thuKy)}</div>
+        </div>
+        <div class="bb-signcell">
+          <div class="role">Chủ trì</div>
+          <div style="font-size:11pt; font-style:italic;">(Ký, ghi rõ họ tên)</div>
+          <div class="hoten" style="margin-top:18mm;">${escapeHtml(chuTri)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const loaiLabel = state.type === 'baocao' ? 'BÁO CÁO' : (state.type === 'bienban' ? 'BIÊN BẢN' : '');
+
+  const titleBlock = state.type === 'congvan'
+    ? '' // công văn không ghi tên loại
+    : `
+      <div class="loai">${loaiLabel}</div>
+      <div class="trichyeu">${escapeHtml(trichYeu)}</div>
+      <hr class="rule">
+    `;
+
+  document.getElementById('docPage').innerHTML = `
+    <table class="hd-table"><tr>
+      <td class="org-block">
+        ${coQuanChuQuan ? `<div class="org-parent">${escapeHtml(coQuanChuQuan)}</div>` : ''}
+        <div class="org-name">${escapeHtml(coQuanBanHanh)}</div>
+        <hr class="org-rule">
+        ${soKyHieu ? `<div class="so-kh">${escapeHtml(soKyHieu)}</div>` : `<div class="so-kh">&nbsp;</div>`}
+      </td>
+      <td class="qh-block">
+        <div class="qh-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+        <div class="qh-motto">Độc lập - Tự do - Hạnh phúc</div>
+        <hr class="qh-rule">
+        <div class="diadanh">${escapeHtml(formatDiaDanhNgay(diaDanh, ngayISO))}</div>
+      </td>
+    </tr></table>
+
+    <div class="doc-title">${titleBlock}</div>
+
+    ${bodyHtml}
+  `;
+
+  document.getElementById('docWrap').style.display = 'block';
+  document.getElementById('docWrap').scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>
